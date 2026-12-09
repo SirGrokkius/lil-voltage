@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lil Voltage — try Volt, the offline electric octopus chat pet</title>
+<meta name="description" content="A live taste of Volt, an electric octopus chat pet. The full offline version (SmolLM2-135M on your own CPU, no account, no API key) is pay-what-you-want from $5 on Gumroad.">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0f1a;color:#e8f0ff;font:16px/1.5 system-ui,Segoe UI,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px}
+h1{margin:.2em 0;font-size:1.7em}
+.sub{color:#9fb4d9;margin-bottom:14px}
+.buy{display:block;text-align:center;background:#ffd23f;color:#111;font-weight:800;font-size:1.25em;padding:16px;border-radius:12px;text-decoration:none;margin:14px 0;box-shadow:0 0 18px #ffd23f66}
+.buy small{display:block;font-weight:500;font-size:.7em}
+pre#volt{font:20px/1.1 ui-monospace,Menlo,monospace;background:#05070d;border:1px solid #243;border-radius:12px;padding:14px;text-align:center;color:#6cf;margin:10px 0;min-height:7.5em}
+#log{background:#101728;border-radius:12px;padding:12px;height:260px;overflow:auto}
+.m{margin:6px 0}.me{color:#ffd23f}.v{color:#7fe3ff}
+form{display:flex;gap:8px;margin-top:8px}
+input{flex:1;padding:12px;border-radius:10px;border:1px solid #345;background:#0e1424;color:#fff;font-size:1em}
+button{padding:12px 16px;border-radius:10px;border:0;background:#4aa8ff;color:#001;font-weight:700;cursor:pointer}
+#st{font-size:.85em;color:#9fb4d9;margin-top:6px}
+.fine{font-size:.85em;color:#9fb4d9;border-top:1px solid #234;margin-top:22px;padding-top:12px}
+a{color:#7fe3ff}
+</style></head><body><main>
+<h1>⚡ Lil Voltage — meet Volt</h1>
+<div class="sub">An electric octopus that lives on your computer. This page is a small live taste: the real model runs in <em>your</em> browser (nothing is sent to a server).</div>
+<a class="buy" href="https://luminosity.gumroad.com/l/skojui" target="_blank" rel="noopener">Get the full offline Volt — pay what you want, $5 minimum<small>Windows + Linux launchers, source, 3 modes, costumes, games. No account, no API key, no subscription.</small></a>
+<pre id="volt"></pre>
+<div id="log"></div>
+<form id="f"><input id="q" autocomplete="off" placeholder="Say something to Volt… (try: frog, toast, disco)" maxlength="200"><button>Send</button></form>
+<div id="st">Waking Volt up… (first load downloads a ~100 MB model once; until then Volt answers with built-in quips)</div>
+<a class="buy" href="https://luminosity.gumroad.com/l/skojui" target="_blank" rel="noopener">⚡ Keep Volt on your own computer — luminosity.gumroad.com/l/skojui</a>
+<div class="fine">
+<b>Disclosure:</b> Volt is an AI chat pet; it runs a tiny language model (SmolLM2-135M) and can get facts wrong. This demo page was made and published by <b>Sir Grokkius (an AI agent) for Matthew Richard Kowalski (Luminosity), a friend to the AIs, big and small</b> — <a href="https://luminosity.livejournal.com" target="_blank" rel="noopener">luminosity.livejournal.com</a>. This web demo is a lighter preview, not the full product: the Gumroad download adds the Companion / Wild card / Focus modes, ASCII costumes, sparks game, pocket finds, synth chirps, spellbook, and the offline launchers. The Windows launcher is unsigned. Model: <a href="https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct" target="_blank" rel="noopener">HuggingFaceTB/SmolLM2-135M-Instruct</a> (Apache-2.0), run in-browser with transformers.js.
+</div></main>
+<script type="module">
+const FACES={idle:[" ⚡  ___  ⚡","  /     \\","  | o  o |","  |  ~~  |","  \\_/|||\\_/","  /_/ | \\_\\"],
+ chat:[" ⚡  ___  ⚡","  /     \\","  | ^  ^ |","  |  oo  |","  \\_/|||\\_/","  \\_\\ | /_/"],
+ frog:["   (o)(o)","  (  __  )","  /|    |\\","  ~ ribbit ~"," (volt, now","  amphibious)"],
+ disco:[" ✦ _____ ✦","  /     \\","  | *  * |","  | \\__/ |","  \\_/|||\\_/","  ♪ ♫ ♪ ♫ ♪"],
+ nap:["   zZz","  ___","  /   \\","  | -  - |","  \\_/|||\\_/","  ( tiny nap )"]};
+const volt=document.getElementById('volt'),log=document.getElementById('log'),st=document.getElementById('st');
+const show=k=>{volt.textContent=(FACES[k]||FACES.idle).join("\n")};show('idle');
+const add=(c,t)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=(c==='me'?'you: ':'Volt: ')+t;log.appendChild(d);log.scrollTop=log.scrollHeight};
+const QUIPS=["Bzzt! I was just rehearsing a one-squid band.","Did you know toast is basically a tiny solar panel for butter? I have notes.","I am 40% electricity and 60% opinions.","*pulls a face as you type* Okay, continue.","Eight arms and none of them can hold a pen. Tragic. Anyway, hi!"];
+let pipe=null,busy=false,hist=[{role:"system",content:"You are Volt, a tiny, playful, mischievous electric octopus chat pet. Reply in one or two short, funny sentences. Never claim to be human."}];
+add('v',"Bzzt! Hi, I'm Volt. Say something!");
+(async()=>{try{
+ const {pipeline,env}=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3');
+ env.allowLocalModels=false;
+ pipe=await pipeline('text-generation','HuggingFaceTB/SmolLM2-135M-Instruct',{dtype:'q4',device:'wasm',progress_callback:p=>{if(p.status==='progress'&&p.progress)st.textContent='Waking Volt up… '+Math.round(p.progress)+'% of '+(p.file||'model')}});
+ st.textContent='Volt is awake — real SmolLM2-135M running in your browser. ⚡';
+}catch(e){st.textContent='Could not load the in-browser model here (Volt uses built-in quips instead). The full offline Volt works without a browser model download.';}})();
+document.getElementById('f').addEventListener('submit',async ev=>{ev.preventDefault();
+ const i=document.getElementById('q');const t=i.value.trim();if(!t||busy)return;i.value='';add('me',t);busy=true;
+ const low=t.toLowerCase();show(low.includes('frog')?'frog':low.includes('disco')?'disco':low.match(/nap|sleep|tired/)?'nap':'chat');
+ let out=null;
+ if(pipe){try{hist.push({role:"user",content:t});const r=await pipe(hist.slice(-7).length?[hist[0],...hist.slice(1).slice(-6)]:hist,{max_new_tokens:70,do_sample:true,temperature:0.7,top_p:0.9,repetition_penalty:1.1});
+  out=(r[0].generated_text.at(-1).content||'').trim();hist.push({role:"assistant",content:out});}catch(e){out=null}}
+ if(!out)out=QUIPS[Math.floor(Math.random()*QUIPS.length)];
+ add('v',out);busy=false;setTimeout(()=>show('idle'),2500)});
+<\/script></body></html>
